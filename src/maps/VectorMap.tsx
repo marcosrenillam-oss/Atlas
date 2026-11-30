@@ -102,7 +102,7 @@ function addRoute(map: MLMap, route?: GeoPoint[]) {
   }
 }
 
-export default function VectorMap({ markers, route, className, onPick, onSavePoi, fallbackCenter, singleZoom = 13.5, onFail }: MapViewProps & { onFail: () => void }) {
+export default function VectorMap({ markers, route, className, onPick, onSavePoi, fallbackCenter, singleZoom = 13.5, onFail, focus }: MapViewProps & { onFail: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const live = useRef<{ marker: Marker; root: Root }[]>([]);
@@ -227,6 +227,17 @@ export default function VectorMap({ markers, route, className, onPick, onSavePoi
     } else if (fallbackCenter) m.jumpTo({ center: [fallbackCenter.lng, fallbackCenter.lat], zoom: 10 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markers, fallbackCenter]);
+
+  // Volar a un marcador concreto (p. ej. al tocar un plan del itinerario).
+  useEffect(() => {
+    const m = map.current;
+    const mk = focus && markers.find((x) => x.id === focus.id);
+    if (!m || !mk) return;
+    setPicked(null);
+    setSelected(mk);
+    m.flyTo({ center: [mk.point.lng, mk.point.lat], zoom: Math.max(m.getZoom(), 15), duration: 900, offset: [0, -30], essential: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.id, focus?.n]);
 
   // Recorrido.
   useEffect(() => {

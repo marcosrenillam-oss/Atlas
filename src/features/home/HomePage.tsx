@@ -189,9 +189,9 @@ function FeaturedTrip({ trip, now }: { trip: TripWithStatus; now: Date }) {
     ringSub = total ? `${prep!.done} de ${total} listo` : 'añade tareas o equipaje';
   }
   return (
-    <Link to={`/viajes/${trip.id}`} className="hero-trip" aria-label={`Próximo viaje: ${trip.name}`}>
+    <Link to={`/viajes/${trip.id}`} viewTransition className="hero-trip" aria-label={`Próximo viaje: ${trip.name}`}>
       <div style={{ position: 'relative' }}>
-        <Cover trip={trip} />
+        <Cover trip={trip} style={{ viewTransitionName: `cover-${trip.id}` } as React.CSSProperties} />
         <span className="float-chip a">{ongoing ? 'En curso' : trip.status === 'proximo' ? 'Próximo' : 'En preparación'}</span>
         <span className="float-chip b"><Users /> <span className="big">{trip.travelers}</span></span>
         <HeroTitle trip={trip} len={len} />

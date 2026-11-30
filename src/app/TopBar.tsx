@@ -3,11 +3,12 @@ import { ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useScrolled } from './hooks';
 
-export function TopBar({ title, back, right }: { title?: string; back?: string; right?: ReactNode }) {
+/** Barra superior. Con `over`, flota transparente sobre una foto a sangre hasta que se desplaza `solidAfter` px. */
+export function TopBar({ title, back, right, over, solidAfter }: { title?: string; back?: string; right?: ReactNode; over?: boolean; solidAfter?: number }) {
   const nav = useNavigate();
-  const scrolled = useScrolled();
+  const scrolled = useScrolled(over ? (solidAfter ?? 240) : 8);
   return (
-    <header className={`topbar${scrolled ? ' scrolled' : ''}`}>
+    <header className={`topbar${scrolled ? ' scrolled' : ''}${over ? ' over' : ''}`}>
       <button
         className="icon-btn"
         aria-label="Atrás"

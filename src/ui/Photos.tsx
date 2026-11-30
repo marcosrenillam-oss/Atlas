@@ -3,6 +3,7 @@ import { ImagePlus, X } from 'lucide-react';
 import { compressImage, useFileUrl } from '../files/files';
 import { remove, storeFile } from '../data/repo';
 import { useUI } from './UIProvider';
+import { openLightbox } from './Lightbox';
 
 function Thumb({ id, onRemove }: { id: string; onRemove: () => void }) {
   const url = useFileUrl(id);
@@ -52,13 +53,54 @@ export function PhotoRow({ ids }: { ids: string[] }) {
   if (!ids.length) return null;
   return (
     <div className="tl-photos">
-      {ids.slice(0, 4).map((id) => (
-        <SmallPhoto key={id} id={id} />
+      {ids.slice(0, 4).map((id, i) => (
+        <SmallPhoto key={id} id={id} onOpen={(el) => openLightbox(ids, i, el)} more={i === 3 && ids.length > 4 ? ids.length - 4 : 0} />
       ))}
     </div>
   );
 }
-function SmallPhoto({ id }: { id: string }) {
+function SmallPhoto({ id, onOpen, more }: { id: string; onOpen: (el: Element) => void; more: number }) {
   const url = useFileUrl(id);
-  return url ? <img src={url} alt="" loading="lazy" /> : null;
+  if (!url) return null;
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      className="ph-open"
+      aria-label="Ver foto en grande"
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen(e.currentTarget);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.stopPropagation();
+          onOpen(e.currentTarget);
+        }
+      }}
+    >
+      <img src={url} alt="" loading="lazy" />
+      {more > 0 && <span className="ph-more">+{more}</span>}
+    </span>
+  );
+}
+
+/** Mosaico de fotos (la primera grande); al tocar, se abren a pantalla completa. */
+export function PhotoMosaic({ ids }: { ids: string[] }) {
+  if (!ids.length) return null;
+  const shown = ids.slice(0, 7);
+  return (
+    <div className={`mosaic n${Math.min(shown.length, 5)}`}>
+      {shown.map((id, i) => <MosaicTile key={id} id={id} more={i === shown.length - 1 && ids.length > shown.length ? ids.length - shown.length : 0} onOpen={(el) => openLightbox(ids, i, el)} />)}
+    </div>
+  );
+}
+function MosaicTile({ id, onOpen, more }: { id: string; onOpen: (el: Element) => void; more: number }) {
+  const url = useFileUrl(id);
+  return (
+    <button type="button" className="mosaic-tile" aria-label="Ver foto en grande" onClick={(e) => onOpen(e.currentTarget)}>
+      {url && <img src={url} alt="" loading="lazy" decoding="async" />}
+      {more > 0 && <span className="ph-more">+{more}</span>}
+    </button>
+  );
 }

@@ -9,6 +9,7 @@ import { destinationPhoto } from '../ui/Cover';
 import { db } from '../data/db';
 import { runOfflinePack } from './offlinePack';
 import { scroller } from './scroller';
+import { LightboxHost } from '../ui/Lightbox';
 import { HomePage } from '../features/home/HomePage';
 import { TripsPage } from '../features/trips/TripsPage';
 import { TripPage } from '../features/trip/TripPage';
@@ -119,6 +120,7 @@ export function App() {
         <AutoUpdate />
         <ScrollToTop />
         <OfflinePack />
+        <LightboxHost />
         <div className="shell">
           <Routes>
             <Route path="/" element={<HomePage />} />

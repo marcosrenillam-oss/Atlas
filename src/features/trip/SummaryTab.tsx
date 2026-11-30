@@ -24,6 +24,8 @@ import { WalletSheet, useWalletDocs } from './Wallet';
 import { RecapSheet } from './Recap';
 import { TripWeather } from './TripWeather';
 import { Sights } from './Sights';
+import { PhotoMosaic } from '../../ui/Photos';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Sparkles, WalletCards } from 'lucide-react';
 
 const ROLE_LABEL: Record<Role, string> = { owner: 'Organizador', editor: 'Puede editar', viewer: 'Solo lectura' };
@@ -92,6 +94,8 @@ export function SummaryTab({ trip }: { trip: TripWithStatus }) {
       </div>
 
       <TripWeather trip={trip} />
+
+      <TripPhotos tripId={trip.id} />
 
       <Sights trip={trip} />
 
@@ -320,3 +324,19 @@ function PeopleSheet({ trip, participants, onClose }: { trip: Trip; participants
     </Sheet>
   );
 }
+
+/** Todas las fotos del viaje (diario y planes), en grande. */
+function TripPhotos({ tripId }: { tripId: string }) {
+  const ids = useLiveQuery(async () => {
+    const [journal, items] = await Promise.all([db.journal.where('tripId').equals(tripId).sortBy('date'), db.items.where('tripId').equals(tripId).toArray()]);
+    return [...journal.flatMap((j) => j.photoIds), ...items.flatMap((i) => i.photoIds)];
+  }, [tripId]);
+  if (!ids?.length) return null;
+  return (
+    <section aria-label="Fotos del viaje">
+      <div className="section-head"><h2>Fotos del viaje</h2><span className="small faint">{ids.length}</span></div>
+      <PhotoMosaic ids={ids} />
+    </section>
+  );
+}
+

@@ -778,6 +778,45 @@ async function createTrip(page, { name, stages, start, end, companions = [], bud
     globalThis.__page = () => A.page;
   });
 
+  await step('Mapa del día unido al plan y fotos a pantalla completa', async () => {
+    const G = await newDevice(browser, 'fotos');
+    const pg = G.page;
+    globalThis.__page = () => pg;
+    const id = await createTrip(pg, { name: 'Lisboa en grande', origin: 'Madrid', stages: ['Lisboa'], start: '2026-12-04', end: '2026-12-06', confirmed: false });
+    // Portada a sangre con el nombre encima
+    await pg.locator('.trip-hero .th-info h1', { hasText: 'Lisboa en grande' }).waitFor();
+    await shot(pg, '29-portada-viaje');
+    // Plan del día con ubicación: número en la lista y en el mapa, enlazados
+    await pg.goto(`${BASE}/viajes/${id}/itinerario?dia=2026-12-04`);
+    await pg.getByRole('button', { name: 'Añadir', exact: true }).first().click();
+    await pg.locator('#i-title').fill('Torre de Belém');
+    await pg.getByLabel('Buscar ubicación').fill('38.6916, -9.2160');
+    await pg.getByLabel('Buscar ubicación').press('Enter');
+    await pg.getByText('38,69160, -9,21600').waitFor();
+    await sheetSave(pg);
+    await pg.locator('.day-map .map canvas').waitFor({ timeout: 30000 });
+    await pg.getByRole('button', { name: 'Ver «Torre de Belém» en el mapa' }).click();
+    await pg.locator('.day-map .map-card', { hasText: 'Torre de Belém' }).waitFor();
+    await shot(pg, '30-mapa-del-dia');
+    // Fotos del diario: mosaico en el resumen y visor a pantalla completa
+    await pg.getByRole('button', { name: /diario de este día/ }).click();
+    await pg.getByLabel('Texto del diario').fill('Atardecer en Belém.');
+    const jpg = readFileSync(join(root, 'public/world/belem.jpg'));
+    await pg.locator('.sheet input[type=file]').first().setInputFiles([{ name: 'a.jpg', mimeType: 'image/jpeg', buffer: jpg }, { name: 'b.jpg', mimeType: 'image/jpeg', buffer: jpg }]);
+    await pg.locator('.sheet .photo-strip .ph').nth(1).waitFor();
+    await sheetSave(pg);
+    await pg.getByText('Atardecer en Belém.').waitFor();
+    await pg.goto(`${BASE}/viajes/${id}`);
+    await pg.getByRole('heading', { name: 'Fotos del viaje' }).waitFor();
+    await pg.locator('.mosaic-tile').first().click();
+    await pg.getByRole('dialog', { name: 'Foto 1 de 2' }).waitFor();
+    await shot(pg, '31-foto-pantalla-completa');
+    await pg.locator('.lightbox').getByRole('button', { name: 'Cerrar' }).click();
+    await pg.locator('.lightbox').waitFor({ state: 'detached' });
+    await G.ctx.close();
+    globalThis.__page = () => A.page;
+  });
+
   await step('Sin errores de consola', async () => {
     assert.deepEqual(consoleErrors, []);
   });

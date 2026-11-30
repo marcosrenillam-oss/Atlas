@@ -4,6 +4,7 @@ import { MoreHorizontal, SearchX, Share } from 'lucide-react';
 import { ShareItinerary } from './ShareItinerary';
 import { useParticipants, useTrip } from '../../data/queries';
 import { TopBar } from '../../app/TopBar';
+import { scroller } from '../../app/scroller';
 import { Cover } from '../../ui/Cover';
 import { Empty } from '../../ui/Empty';
 import { StatusPill, destinationsLabel } from '../trips/TripCard';
@@ -48,6 +49,30 @@ export function TripPage() {
   const nav = useNavigate();
   const [editing, setEditing] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const [heroH, setHeroH] = useState(420);
+  // Paralaje: al desplazar, la foto se mueve más despacio y el título se desvanece.
+  useEffect(() => {
+    const el = scroller();
+    const hero = heroRef.current;
+    if (!el || !hero) return;
+    setHeroH(hero.offsetHeight);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = Math.max(0, el.scrollTop);
+        hero.style.setProperty('--py', reduce ? '0' : String(Math.min(y, 600)));
+      });
+    };
+    el.addEventListener('scroll', on, { passive: true });
+    on();
+    return () => {
+      el.removeEventListener('scroll', on);
+      cancelAnimationFrame(raf);
+    };
+  }, [trip?.id]);
   const actions = useTripActions(() => setEditing(true));
   const ensured = useRef(false);
   // Completa coordenadas y país de los destinos (tiempo, mapa y pasaporte).
@@ -77,7 +102,7 @@ export function TripPage() {
 
   return (
     <>
-      <TopBar title={trip.name} back="/viajes" right={
+      <TopBar title={trip.name} back="/viajes" over solidAfter={heroH - 90} right={
         <div className="row" style={{ gap: 2 }}>
           <button className="icon-btn" aria-label="Compartir itinerario" onClick={() => setSharing(true)}>
             <Share />
@@ -87,20 +112,21 @@ export function TripPage() {
           </button>
         </div>
       } />
-      <main className="page" style={{ paddingTop: 4 }}>
-        <div className="stack" style={{ gap: 14 }}>
-          <Cover trip={trip} showCredit ticket className="rise trip-cover" style={{ aspectRatio: '16/10', borderRadius: 28, boxShadow: 'var(--shadow-2)' }} />
-          <div>
-            <div className="row-between" style={{ alignItems: 'flex-start' }}>
-              <h1 className="poster trip-title">{trip.name}</h1>
-              <StatusPill status={trip.status} />
-            </div>
-            <p className="muted" style={{ marginTop: 4 }}>
-              {destinationsLabel(trip)} · {formatRange(trip.startDate, trip.endDate)}
-              {days ? ` · ${days} ${days === 1 ? 'día' : 'días'}` : ''}
-            </p>
-          </div>
+      <header className="trip-hero" ref={heroRef}>
+        <div className="th-media" style={{ viewTransitionName: `cover-${trip.id}` } as React.CSSProperties}>
+          <Cover trip={trip} showCredit ticket className="trip-cover th-cover" />
         </div>
+        <div className="th-shade" aria-hidden="true" />
+        <div className="th-info">
+          <StatusPill status={trip.status} />
+          <h1 className="poster trip-title">{trip.name}</h1>
+          <p>
+            {destinationsLabel(trip)} · {formatRange(trip.startDate, trip.endDate)}
+            {days ? ` · ${days} ${days === 1 ? 'día' : 'días'}` : ''}
+          </p>
+        </div>
+      </header>
+      <main className="page trip-main">
         <nav className="tabs tabs-4" aria-label="Secciones del viaje" style={{ marginTop: 14, position: 'sticky', top: 'calc(var(--sat) + 52px)', background: 'var(--bg)', zIndex: 10 }}>
           {GROUPS.map((g) => {
             const on = g.ids.includes(active);

@@ -24,6 +24,8 @@ export interface MapViewProps {
   /** Guardar un bar, tienda, museo… del mapa en «Mis lugares». */
   onSavePoi?: (poi: { name: string; category: PlaceCategory; point: GeoPoint }) => void;
   fallbackCenter?: GeoPoint;
+  /** Marcador al que volar y abrir su ficha (cambia `n` para repetir). */
+  focus?: { id: string; n: number };
   /** Zoom con un solo marcador (calle ≈ 14, país ≈ 4). */
   singleZoom?: number;
 }

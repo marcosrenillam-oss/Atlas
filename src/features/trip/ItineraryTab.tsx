@@ -19,6 +19,7 @@ import { ITEM_TONE } from '../../ui/tones';
 import { useForecast } from '../../services/weather';
 import { WeatherChip } from '../../ui/Weather';
 import { JournalCard } from './Journal';
+import { MapView, type MapMarker } from '../../maps/MapView';
 import type { GeoPoint, Trip } from '../../domain/types';
 
 const IDEAS = 'ideas';
@@ -75,6 +76,22 @@ export function ItineraryTab({ trip, embedded }: { trip: TripWithStatus; embedde
   const selected = paramDay && (paramDay === IDEAS || allDays.includes(paramDay)) ? paramDay : defaultDay;
   const selectDay = (d: string) => setParams((p) => { p.set('dia', d); return p; }, { replace: true });
   const list = byDay.get(selected) ?? [];
+  // Mapa del día unido al plan: mismos números en el mapa y en la lista.
+  const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
+  const mapped = useMemo(() => list.filter((i) => i.location?.point), [list]);
+  const numOf = useMemo(() => new Map(mapped.map((i, k) => [i.id, k + 1])), [mapped]);
+  const dayMarkers: MapMarker[] = useMemo(() => mapped.map((it, k) => ({
+    id: it.id, point: it.location!.point!, label: it.title, badge: String(k + 1), tone: ITEM_TONE[it.type],
+    sub: [it.startTime, it.location?.name].filter(Boolean).join(' · ') || undefined,
+    onClick: () => {
+      const el = document.getElementById(`tl-${it.id}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.classList.remove('flash');
+      void el?.offsetWidth;
+      el?.classList.add('flash');
+    },
+  })), [mapped]);
+  const dayRoute = useMemo(() => (mapped.length > 1 ? mapped.map((i) => i.location!.point!) : undefined), [mapped]);
   const forecast = useForecast(selected === IDEAS ? undefined : pointForDay(trip, selected));
   const weather = forecast?.byDate.get(selected);
 
@@ -151,6 +168,12 @@ export function ItineraryTab({ trip, embedded }: { trip: TripWithStatus; embedde
             <div className="notice"><CalendarPlus /> Añade fechas al viaje para organizar el itinerario por días. Mientras tanto, guarda aquí tus ideas.</div>
           )}
 
+          {!embedded && dayMarkers.length > 0 && (
+            <div className="day-map">
+              <MapView markers={dayMarkers} route={dayRoute} focus={focus ?? undefined} singleZoom={15} className="map-day" />
+            </div>
+          )}
+
           {list.length === 0 ? (
             <div className="card flat">
               <Empty icon={selected === IDEAS ? Lightbulb : CalendarPlus} title={selected === IDEAS ? 'Sin ideas guardadas' : 'Día libre'}
@@ -159,7 +182,7 @@ export function ItineraryTab({ trip, embedded }: { trip: TripWithStatus; embedde
             </div>
           ) : (
             <ol className="timeline stagger" key={selected} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {list.map((it, idx) => <TimelineItem key={it.id} item={it} onOpen={() => setForm({ item: it, date: it.date })} onMore={() => more(it, idx)} />)}
+              {list.map((it, idx) => <TimelineItem key={it.id} item={it} num={embedded ? undefined : numOf.get(it.id)} onLocate={() => setFocus((f) => ({ id: it.id, n: (f?.n ?? 0) + 1 }))} onOpen={() => setForm({ item: it, date: it.date })} onMore={() => more(it, idx)} />)}
             </ol>
           )}
           {selected !== IDEAS && <JournalCard tripId={trip.id} date={selected} />}
@@ -190,11 +213,12 @@ export function ItineraryTab({ trip, embedded }: { trip: TripWithStatus; embedde
   );
 }
 
-function TimelineItem({ item, onOpen, onMore }: { item: ItineraryItem; onOpen: () => void; onMore: () => void }) {
+function TimelineItem({ item, onOpen, onMore, num, onLocate }: { item: ItineraryItem; onOpen: () => void; onMore: () => void; num?: number; onLocate?: () => void }) {
   const icon = itemIcon(item);
   return (
-    <li className="tl-item">
+    <li className="tl-item" id={`tl-${item.id}`}>
       <div className="tl-time">
+        {num !== undefined && <button type="button" className="tl-num" onClick={onLocate} aria-label={`Ver «${item.title}» en el mapa`}>{num}</button>}
         {item.startTime ?? <span className="faint">—</span>}
         {item.durationMin ? <span className="dur">{item.startTime ? `→ ${addMinutesToTime(item.startTime, item.durationMin)}` : formatDuration(item.durationMin)}</span> : null}
       </div>

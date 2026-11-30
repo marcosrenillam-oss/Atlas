@@ -177,6 +177,13 @@ Cómo funciona:
 - **Pasaporte**: mapa de tus viajes, países con bandera, ciudades, días, kilómetros, años y 12 logros.
 - **Mapas vectoriales a color** (MapLibre + OpenFreeMap «Liberty» recoloreado con colores suaves): claro/oscuro, nombres en español, pines por categoría, tu ubicación, recorrido del día en curva. Al acercarte a una ciudad aparecen bares, cafés, restaurantes, tiendas, museos, hoteles y transporte de OpenStreetMap; tócalos para ver qué son, cómo llegar o guardarlos como lugar (nombre, categoría y ubicación ya rellenos).
 
+## 6g. Mapa en el plan, fotos en grande y animaciones
+
+- **Mapa del día dentro del Plan**: en el itinerario, los planes con ubicación salen numerados en un mapa con la ruta del día. Tocar el número de un plan vuela hasta él en el mapa; tocar un punto del mapa baja la lista hasta ese plan y lo resalta.
+- **Portada del viaje a pantalla completa**: la foto ocupa la parte de arriba de borde a borde, con el nombre encima; entra con un zoom lento y se mueve con paralaje al desplazarte. La barra superior flota sobre la foto y se vuelve sólida al bajar.
+- **Transición tarjeta → viaje**: al abrir un viaje desde Inicio o Viajes, su foto crece hasta convertirse en la portada (View Transitions; en navegadores que no la tienen, se abre sin animación).
+- **Fotos del viaje**: mosaico con todas las fotos del diario y de los planes; al tocar una se abre a pantalla completa creciendo desde su miniatura, se pasa de una a otra deslizando, doble toque para ampliar y deslizar hacia abajo para cerrar.
+
 ## 6f. Más sencilla y más visual
 
 - **Crear un viaje en 10 segundos**: basta con el destino (el nombre se pone solo, «Viaje a Lisboa»); fechas opcionales y el resto en «Más opciones».

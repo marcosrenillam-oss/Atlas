@@ -439,3 +439,69 @@ img, a { -webkit-touch-callout: none; -webkit-user-drag: none; }
 .welcome-body .btn { margin-top: 18px; }
 .welcome-hero::after { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0.35) 42%, rgba(0, 0, 0, 0.8) 60%, rgba(0, 0, 0, 0.94) 100%); }
 @media (max-height: 700px) { .welcome-title { font-size: clamp(96px, 32vw, 150px); } .welcome-body h2 { font-size: 30px; } }
+
+/* Mapa del día unido al itinerario */
+.day-map { margin: 4px 0 6px; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow-1); animation: rise 0.45s var(--ease) both; }
+.day-map .map-wrap { margin: 0; border-radius: 26px; }
+.day-map .map.map-day { height: 230px; min-height: 230px; border-radius: 26px; }
+.tl-num { display: grid; place-items: center; width: 26px; height: 26px; margin: 0 0 6px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 13px/1 var(--font); cursor: pointer; transition: transform 0.2s var(--spring); }
+.tl-num:active { transform: scale(0.88); }
+.tl-item.flash .tl-card { animation: flash 1.2s ease; }
+@keyframes flash { 0%, 100% { box-shadow: var(--shadow-1), var(--glass-edge); } 25% { box-shadow: 0 0 0 3px var(--accent-2), var(--shadow-2); transform: scale(1.015); } }
+
+/* ─────────── Portada del viaje a sangre, con paralaje ─────────── */
+.topbar.over { margin-bottom: calc(-1 * (var(--sat) + 54px)); background: transparent; border-bottom-color: transparent; color: #fff; transition: background 0.25s, color 0.25s; }
+.topbar.over:not(.scrolled) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar.over:not(.scrolled) .icon-btn { background: rgba(0, 0, 0, 0.28); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 50%; }
+.topbar.over.scrolled { background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--text); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); }
+.trip-hero { --py: 0; position: relative; height: min(64vh, 560px); min-height: 400px; overflow: hidden; background: #16171a; color: #fff; border-radius: 0 0 34px 34px; isolation: isolate; }
+.th-media { position: absolute; inset: 0; transform: translate3d(0, calc(var(--py) * 0.42px), 0) scale(calc(1 + var(--py) * 0.0005)); will-change: transform; }
+.th-media .cover { position: absolute; inset: 0; height: 100%; border-radius: 0; }
+.th-media .cover img { animation: kenburns 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes kenburns { from { transform: scale(1.14); filter: saturate(0.8) brightness(0.9); } }
+.th-media .cover .ticket-over { left: 6%; right: 18%; top: 22%; bottom: auto; height: 44%; animation: ticket-in 0.9s 0.35s var(--spring) both; }
+@keyframes ticket-in { from { opacity: 0; transform: translateY(30px) rotate(-10deg) scale(0.9); } }
+.th-media .cover .credit { top: calc(var(--sat) + 62px); right: 14px; bottom: auto; left: auto; font-size: 10px; opacity: 0.8; }
+.th-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.78) 100%); }
+.th-info { position: absolute; z-index: 2; left: calc(var(--gutter) + var(--sal)); right: calc(var(--gutter) + var(--sar)); bottom: 22px; opacity: calc(1 - var(--py) / 320); transform: translateY(calc(var(--py) * -0.15px)); animation: rise 0.7s 0.15s var(--ease) both; }
+.th-info .pill { background: var(--blush); color: var(--blush-ink); }
+.th-info .trip-title { color: #fff; font-size: 64px; margin-top: 8px; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.3); }
+.th-info p { color: rgba(255, 255, 255, 0.88); margin-top: 4px; }
+.trip-main { padding-top: 6px; }
+.trip-main > nav.tabs { margin-top: 10px !important; }
+@media (max-width: 359px) { .th-info .trip-title { font-size: 48px; } .trip-hero { min-height: 340px; } }
+
+/* Transición entre pantallas: la foto de la tarjeta crece hasta ser la portada del viaje */
+::view-transition-group(*) { animation-duration: 0.48s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .th-media .cover img, .th-info, .th-media .cover .ticket-over { animation: none; } }
+
+/* ─────────── Fotos: mosaico y visor a pantalla completa ─────────── */
+.mosaic { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 92px; gap: 6px; border-radius: 24px; overflow: hidden; }
+.mosaic-tile { position: relative; border: 0; padding: 0; background: var(--bg-elev); cursor: zoom-in; overflow: hidden; }
+.mosaic-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease); }
+.mosaic-tile:active img { transform: scale(1.06); }
+.mosaic-tile:first-child { grid-column: span 4; grid-row: span 3; }
+.mosaic.n1 .mosaic-tile:first-child { grid-row: span 3; }
+.mosaic.n2 .mosaic-tile:nth-child(2) { grid-column: span 4; grid-row: span 2; }
+.mosaic.n3 .mosaic-tile:nth-child(n + 2) { grid-column: span 2; grid-row: span 2; }
+.mosaic.n4 .mosaic-tile:nth-child(n + 2) { grid-column: span 4; }
+.mosaic.n4 .mosaic-tile:nth-child(2) { grid-column: span 2; grid-row: span 2; } .mosaic.n4 .mosaic-tile:nth-child(3), .mosaic.n4 .mosaic-tile:nth-child(4) { grid-column: span 2; }
+.mosaic.n5 .mosaic-tile:nth-child(n + 2) { grid-column: span 2; grid-row: span 1; }
+.mosaic.n5 .mosaic-tile:nth-child(2) { grid-row: span 2; }
+.ph-more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); color: #fff; font-family: var(--font-poster); font-size: 34px; }
+.ph-open { position: relative; display: inline-block; cursor: zoom-in; border-radius: 10px; overflow: hidden; }
+
+.lightbox { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.97); color: #fff; display: flex; flex-direction: column; animation: lb-in 0.25s ease both; touch-action: pan-x; }
+@keyframes lb-in { from { opacity: 0; } }
+.lb-top { position: absolute; z-index: 2; top: calc(var(--sat) + 10px); left: 14px; right: 14px; display: flex; align-items: center; justify-content: space-between; }
+.lb-count { font-size: 14px; font-weight: 650; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.lb-close { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); color: #fff; cursor: pointer; }
+.lb-track { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; transform: translateY(var(--drag, 0px)); }
+.lb-track::-webkit-scrollbar { display: none; }
+.lb-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; overflow: hidden; padding: calc(var(--sat) + 60px) 0 calc(var(--sab) + 50px); }
+.lb-slide img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.35s var(--ease); -webkit-user-drag: none; }
+.lb-slide img.zoomed { transform: scale(2.2); cursor: zoom-out; }
+.lb-dots { position: absolute; bottom: calc(var(--sab) + 18px); left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+.lb-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); transition: width 0.3s var(--ease), background 0.3s; }
+.lb-dots i.on { width: 18px; background: #fff; }

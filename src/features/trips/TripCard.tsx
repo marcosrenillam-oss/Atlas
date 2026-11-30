@@ -45,8 +45,8 @@ export function TripCard({ trip, onMore }: { trip: TripWithStatus; onMore?: () =
   const len = tripLength(trip);
   return (
     <div style={{ position: 'relative' }}>
-      <Link to={`/viajes/${trip.id}`} className="trip-card photo-card" aria-label={`Abrir ${trip.name}`}>
-        <Cover trip={trip} />
+      <Link to={`/viajes/${trip.id}`} viewTransition className="trip-card photo-card" aria-label={`Abrir ${trip.name}`}>
+        <Cover trip={trip} style={{ viewTransitionName: `cover-${trip.id}` } as React.CSSProperties} />
         <div className="shade" />
         <span className="tag tag-blush">{tripTag(trip)}</span>
         <div className="info">
