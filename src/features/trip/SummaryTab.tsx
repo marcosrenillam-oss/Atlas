@@ -60,7 +60,7 @@ export function SummaryTab({ trip }: { trip: TripWithStatus }) {
   const nextItem = useMemo(() => {
     const now = today();
     const hhmm = new Date().toTimeString().slice(0, 5);
-    return sortItems(items).find((i) => !i.done && i.date && (i.date > now || (i.date === now && (!i.startTime || i.startTime >= hhmm))));
+    return sortItems(items).find((i) => !i.done && i.type !== 'nota' && i.date && (i.date > now || (i.date === now && (!i.startTime || i.startTime >= hhmm))));
   }, [items]);
   const pendingTasks = tasks.filter((t) => !t.done);
   const doneTasks = tasks.filter((t) => t.done);

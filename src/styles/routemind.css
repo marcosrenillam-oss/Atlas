@@ -505,3 +505,71 @@ img, a { -webkit-touch-callout: none; -webkit-user-drag: none; }
 .lb-dots { position: absolute; bottom: calc(var(--sab) + 18px); left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
 .lb-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); transition: width 0.3s var(--ease), background 0.3s; }
 .lb-dots i.on { width: 18px; background: #fff; }
+
+/* ─────────── Pantalla completa real en el iPhone ───────────
+   «height: 100%» en modo app (barra de estado translúcida) puede quedarse corto y dejar franjas
+   arriba y abajo. Un contenedor fijo anclado a los cuatro bordes cubre siempre toda la pantalla. */
+html, body { position: fixed; inset: 0; width: 100%; height: auto; min-height: 0; }
+#root { position: fixed; inset: 0; height: auto; }
+.shell { position: fixed; inset: 0; height: auto; min-height: 0; }
+
+/* Viaje preparado */
+.preset-card { position: relative; overflow: hidden; border-radius: 28px; min-height: 300px; display: flex; align-items: flex-end; background: linear-gradient(150deg, #1d3c4c, #0f1c25); color: #fff; box-shadow: var(--shadow-2); margin-bottom: 18px; isolation: isolate; animation: rise 0.5s var(--ease) both; }
+.preset-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: kenburns 2.4s var(--ease) both; }
+.pc-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.1) 70%); }
+.pc-x { top: 12px; right: 12px; }
+.pc-body { padding: 18px; }
+.pc-body h2 { color: #fff; font-size: 56px; margin: 8px 0 4px; }
+.pc-body p { color: rgba(255, 255, 255, 0.85); font-size: 14px; margin: 0; }
+.pc-btn { margin-top: 14px; background: #fff !important; color: #111113 !important; }
+
+/* ─────────── Mapa del día a pantalla completa ─────────── */
+.day-map { position: relative; }
+.dm-open { position: absolute; z-index: 6; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 0; border-radius: 999px; background: #111113; color: #fff; font: 650 13.5px/1 var(--font); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.6); cursor: pointer; }
+.day-map .map-card ~ .dm-open, .day-map:has(.map-card) .dm-open { display: none; }
+.tl-must { width: 15px; height: 15px; color: var(--accent-2); fill: var(--accent-2); vertical-align: -2px; margin-right: 5px; }
+
+.daymap { position: fixed; inset: 0; z-index: 110; background: #e9e5dd; animation: dm-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes dm-in { from { opacity: 0; transform: scale(1.04); } }
+.dm-map, .dm-map.maplibregl-map { position: absolute !important; inset: 0; width: 100%; height: 100%; }
+.dm-loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 650; color: var(--text-2); }
+.dm-top { position: absolute; z-index: 3; top: calc(var(--sat) + 10px); left: 12px; right: 12px; display: flex; align-items: center; gap: 10px; }
+.dm-btn { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--card-solid) 88%, transparent); color: var(--text); box-shadow: var(--shadow-1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; }
+.dm-title { flex: 1; min-width: 0; text-align: center; padding: 6px 14px; border-radius: 18px; background: color-mix(in srgb, var(--card-solid) 88%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.dm-title small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-title b { display: block; font-family: var(--font-poster); font-weight: 400; font-size: 26px; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-filters { position: absolute; z-index: 3; top: calc(var(--sat) + 72px); left: 0; right: 0; display: flex; gap: 6px; overflow-x: auto; padding: 0 12px; scrollbar-width: none; }
+.dm-filters::-webkit-scrollbar { display: none; }
+.dm-filters button { flex: none; padding: 8px 13px; border: 0; border-radius: 999px; font: 650 13px/1 var(--font); color: var(--text); background: color-mix(in srgb, var(--card-solid) 88%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; }
+.dm-filters button.on { background: #111113; color: #fff; }
+.dm-cards { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--sab) + 16px); display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 7vw; scrollbar-width: none; }
+.dm-cards::-webkit-scrollbar { display: none; }
+.dmc { position: relative; flex: 0 0 86vw; max-width: 380px; scroll-snap-align: center; display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 10px; border-radius: 24px; background: var(--card-solid); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55); cursor: pointer; transition: transform 0.35s var(--spring), box-shadow 0.35s; animation: rise 0.5s var(--d, 0ms) var(--ease) both; }
+.dmc.on { transform: translateY(-6px); box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--accent-2); }
+.dmc.empty { display: block; grid-template-columns: none; padding: 16px; color: var(--text-2); font-size: 14px; cursor: default; }
+.dmc-img { position: relative; height: 92px; border-radius: 16px; background: linear-gradient(135deg, #dbe4ea, #c7d2da) center/cover no-repeat; }
+.dmc-img span { position: absolute; left: 6px; top: 6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center; background: #111113; color: #fff; font: 700 13px/1 var(--font); }
+.dmc-must .dmc-img span { background: linear-gradient(135deg, #e9cf96, #b08d57); color: #2b1f08; }
+.dmc-food .dmc-img span { background: #d9773c; }
+.dmc-market .dmc-img span { background: #9e2b3a; }
+.dmc-txt { min-width: 0; padding: 2px 34px 2px 0; display: flex; flex-direction: column; gap: 2px; }
+.dmc-txt small { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.dmc-txt b { font-size: 16px; line-height: 1.2; letter-spacing: -0.01em; }
+.dmc-txt p { margin: 0; font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dmc-txt em { margin-top: auto; font-style: normal; font-size: 12.5px; font-weight: 650; color: var(--accent-2); }
+.dmc-go { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #111113; color: #fff; }
+.dmc-go svg { width: 16px; height: 16px; }
+.dm-pin { width: 34px; height: 34px; padding: 0; border: 2px solid #fff; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); display: grid; place-items: center; background: #111113; color: #fff; font: 700 13px/1 var(--font); box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.55); cursor: pointer; animation: pin-in 0.5s var(--d, 0ms) var(--spring) both; transition: filter 0.2s; }
+.dm-pin span { transform: rotate(45deg); }
+.dm-pin.on { filter: drop-shadow(0 0 0 #fff) brightness(1.08); outline: 3px solid var(--accent-2); outline-offset: 2px; z-index: 2; }
+.dm-pin.hide { opacity: 0; pointer-events: none; }
+.dm-must { background: linear-gradient(135deg, #e9cf96, #b08d57); color: #2b1f08; }
+.dm-market { background: #9e2b3a; }
+.dm-food { background: #d9773c; width: 28px; height: 28px; font-size: 11px; }
+.dm-opt { background: #5d7484; width: 26px; height: 26px; font-size: 12px; }
+.dm-hotel { background: #2f8fc2; }
+.dm-transit { background: #5d6168; width: 28px; height: 28px; font-size: 11px; }
+@keyframes pin-in { from { opacity: 0; transform: rotate(-45deg) translate(0, -20px) scale(0.5); } }
+.dm-me { width: 18px; height: 18px; border-radius: 50%; background: #1e7bd8; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(30, 123, 216, 0.22); animation: pulse 1.8s ease-out infinite; }
+.daymap .maplibregl-ctrl-bottom-right { bottom: calc(var(--sab) + 190px); }
+:root[data-theme='dark'] .daymap { background: #0e1f2e; }

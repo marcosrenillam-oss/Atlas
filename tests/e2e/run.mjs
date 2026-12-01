@@ -817,6 +817,42 @@ async function createTrip(page, { name, stages, start, end, companions = [], bud
     globalThis.__page = () => A.page;
   });
 
+  await step('Viaje preparado «Invierno en el Rin» y mapa del día a pantalla completa', async () => {
+    const G = await newDevice(browser, 'rin');
+    const pg = G.page;
+    globalThis.__page = () => pg;
+    const JPG = readFileSync(join(root, 'public/world/belem.jpg'));
+    await G.ctx.route(/upload\.wikimedia\.org/, (r) => r.fulfill({ body: JPG, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } }));
+    await pg.goto(BASE);
+    await pg.locator('.welcome-hero').waitFor();
+    await createTrip(pg, { name: 'Algo', stages: ['Roma'], confirmed: false });
+    await pg.goto(BASE);
+    await pg.getByRole('button', { name: 'Añadir a ATLAS' }).click();
+    await pg.waitForURL(/\/viajes\/[^/]+$/);
+    await pg.locator('.trip-hero h1', { hasText: 'Invierno en el Rin' }).waitFor();
+    const id = pg.url().split('/').pop();
+    await pg.getByText('Deutschlandticket de diciembre (DB Navigator)').waitFor(); // lista de comprobación
+    await pg.goto(`${BASE}/viajes/${id}/itinerario?dia=2026-12-09`);
+    await pg.getByRole('button', { name: 'Editar Catedral (Kölner Dom)' }).waitFor();
+    await pg.getByRole('button', { name: 'Mapa del día' }).click();
+    await pg.getByRole('dialog', { name: /Mapa del Día 2/ }).waitFor();
+    await pg.locator('.daymap .dm-map canvas').waitFor({ timeout: 30000 });
+    await pg.locator('.dmc', { hasText: 'Catedral (Kölner Dom)' }).waitFor();
+    await pg.waitForFunction(() => document.querySelectorAll('.dm-pin').length > 5);
+    await pg.getByRole('tab', { name: '🍴 Comer' }).click();
+    await pg.locator('.dmc', { hasText: 'Früh am Dom' }).first().waitFor();
+    await pg.waitForTimeout(1500);
+    await shot(pg, '32-mapa-dia-completo');
+    await pg.getByRole('button', { name: 'Cerrar mapa' }).click();
+    await pg.locator('.daymap').waitFor({ state: 'detached' });
+    // Ya añadido: la tarjeta desaparece
+    await pg.goto(BASE);
+    await pg.getByRole('link', { name: /Invierno en el Rin/ }).first().waitFor();
+    assert.equal(await pg.locator('.preset-card').count(), 0);
+    await G.ctx.close();
+    globalThis.__page = () => A.page;
+  });
+
   await step('Sin errores de consola', async () => {
     assert.deepEqual(consoleErrors, []);
   });

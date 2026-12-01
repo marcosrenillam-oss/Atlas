@@ -5,6 +5,7 @@ import { useTrips } from '../../data/queries';
 import { TripCard } from './TripCard';
 import { TripForm } from './TripForm';
 import { useTripActions } from './useTripActions';
+import { PresetCard } from '../presets/PresetCard';
 import { Empty } from '../../ui/Empty';
 import { Segmented } from '../../ui/Controls';
 import { TRIP_TYPES } from '../../domain/catalog';
@@ -75,6 +76,8 @@ export function TripsPage() {
           <Plus /> Crear viaje
         </button>
       </div>
+
+      <PresetCard />
 
       {trips && total === 0 ? (
         <div className="card">

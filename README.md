@@ -177,6 +177,13 @@ Cómo funciona:
 - **Pasaporte**: mapa de tus viajes, países con bandera, ciudades, días, kilómetros, años y 12 logros.
 - **Mapas vectoriales a color** (MapLibre + OpenFreeMap «Liberty» recoloreado con colores suaves): claro/oscuro, nombres en español, pines por categoría, tu ubicación, recorrido del día en curva. Al acercarte a una ciudad aparecen bares, cafés, restaurantes, tiendas, museos, hoteles y transporte de OpenStreetMap; tócalos para ver qué son, cómo llegar o guardarlos como lugar (nombre, categoría y ubicación ya rellenos).
 
+## 6h. Mapa del día a pantalla completa y viaje «Invierno en el Rin»
+
+- **Mapa del día** (Plan › Itinerario › «Mapa del día»): MapLibre a pantalla completa con edificios en 3D, vuelo de entrada inclinado, ruta a pie que se dibuja sola (por calles: la guardada del viaje o, con conexión, OSRM de FOSSGIS, que se guarda en el móvil; si no, línea entre planes), marcadores por tipo (imprescindible, mercado, comer, alojamiento, transporte, para ver), filtros, tu ubicación y tarjetas con foto deslizables sincronizadas con el mapa, con minutos a pie desde el plan anterior o desde ti.
+- **Planes imprescindibles**: los planes y lugares pueden marcarse como imprescindibles (estrella en el plan y marcador dorado en el mapa).
+- **Viaje preparado «Invierno en el Rin»** (Düsseldorf · Köln · Aachen, 8–11 dic 2026): convertido del cuaderno de viaje con `node scripts/build-rin-trip.mjs <repo MAPS>` → `src/features/presets/rin-2026.json`. Se añade con un toque desde Inicio o Viajes: 4 días hora a hora (con billetes y trenes paso a paso), 85 lugares (mercados con horario, sitios, joyas y dónde comer) con fotos de Wikimedia Commons que se descargan al añadirlo, rutas a pie de cada día, apartamento, lista de comprobación y kit de viaje (Deutschlandticket, efectivo, Pfand, frases).
+- **Pantalla completa real en el iPhone**: el contenedor de la app va anclado a los cuatro bordes; en modo app con barra de estado translúcida, «height: 100%» podía quedarse corto y dejar franjas arriba y abajo.
+
 ## 6g. Mapa en el plan, fotos en grande y animaciones
 
 - **Mapa del día dentro del Plan**: en el itinerario, los planes con ubicación salen numerados en un mapa con la ruta del día. Tocar el número de un plan vuela hasta él en el mapa; tocar un punto del mapa baja la lista hasta ese plan y lo resalta.

@@ -18,6 +18,7 @@ import { useNow } from '../../app/hooks';
 import { t } from '../../i18n';
 import { TripCard, destinationsLabel } from '../trips/TripCard';
 import { TripForm } from '../trips/TripForm';
+import { PresetCard } from '../presets/PresetCard';
 import { ItineraryTab } from '../trip/ItineraryTab';
 import { QuickExpense } from '../trip/QuickExpense';
 import { CurrencyConverter } from '../trip/CurrencyConverter';
@@ -93,6 +94,7 @@ export function HomePage() {
       </div>
       <div className="home-sync"><SyncBadge quiet /></div>
 
+      <PresetCard />
       {featured ? <FeaturedTrip trip={featured} now={now} /> : (
         <button className="card link row" style={{ width: '100%', border: 0, textAlign: 'left' }} onClick={() => setCreating(true)}>
           <div className="icon-tile lg" data-tone="pink"><Plus /></div>

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarPlus, Clock, Lightbulb, MapPin, MoreHorizontal, Plus, Ticket } from 'lucide-react';
+import { CalendarPlus, Clock, Lightbulb, MapPin, Maximize2, MoreHorizontal, Plus, Star, Ticket } from 'lucide-react';
 import type { TripWithStatus } from '../../data/queries';
 import { useItems } from '../../data/queries';
 import type { ItineraryItem } from '../../domain/types';
@@ -20,6 +20,7 @@ import { useForecast } from '../../services/weather';
 import { WeatherChip } from '../../ui/Weather';
 import { JournalCard } from './Journal';
 import { MapView, type MapMarker } from '../../maps/MapView';
+const DayMapFull = lazy(() => import('./DayMapFull'));
 import type { GeoPoint, Trip } from '../../domain/types';
 
 const IDEAS = 'ideas';
@@ -78,6 +79,7 @@ export function ItineraryTab({ trip, embedded }: { trip: TripWithStatus; embedde
   const list = byDay.get(selected) ?? [];
   // Mapa del día unido al plan: mismos números en el mapa y en la lista.
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
+  const [fullMap, setFullMap] = useState(false);
   const mapped = useMemo(() => list.filter((i) => i.location?.point), [list]);
   const numOf = useMemo(() => new Map(mapped.map((i, k) => [i.id, k + 1])), [mapped]);
   const dayMarkers: MapMarker[] = useMemo(() => mapped.map((it, k) => ({
@@ -171,7 +173,13 @@ export function ItineraryTab({ trip, embedded }: { trip: TripWithStatus; embedde
           {!embedded && dayMarkers.length > 0 && (
             <div className="day-map">
               <MapView markers={dayMarkers} route={dayRoute} focus={focus ?? undefined} singleZoom={15} className="map-day" />
+              <button type="button" className="dm-open" onClick={() => setFullMap(true)}><Maximize2 size={16} /> Mapa del día</button>
             </div>
+          )}
+          {fullMap && selected !== IDEAS && (
+            <Suspense fallback={null}>
+              <DayMapFull trip={trip} date={selected} dayLabel={dayLabel(selected)} onClose={() => setFullMap(false)} />
+            </Suspense>
           )}
 
           {list.length === 0 ? (
@@ -225,7 +233,7 @@ function TimelineItem({ item, onOpen, onMore, num, onLocate }: { item: Itinerary
       <div className={`tl-card${item.done ? ' done' : ''}`}>
         <div className="icon-tile" data-tone={ITEM_TONE[item.type]} aria-hidden="true"><Icon name={icon} /></div>
         <button className="grow" style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'inherit' }} onClick={onOpen} aria-label={`Editar ${item.title}`}>
-          <div className="tl-title">{item.title}{item.to ? ` → ${item.to}` : ''}</div>
+          <div className="tl-title">{item.must && <Star className="tl-must" aria-label="Imprescindible" />}{item.title}{item.to ? ` → ${item.to}` : ''}</div>
           <div className="tl-sub">
             <span>{itemTypeLabel(item.type)}</span>
             {item.durationMin ? <span><Clock aria-hidden="true" />{formatDuration(item.durationMin)}</span> : null}

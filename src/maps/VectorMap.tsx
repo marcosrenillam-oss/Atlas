@@ -23,7 +23,7 @@ function arc(a: GeoPoint, b: GeoPoint, steps = 24): [number, number][] {
 }
 
 /** Paleta ATLAS sobre el estilo Liberty (claro) o repintado nocturno (oscuro). */
-function recolor(map: MLMap, dark: boolean) {
+export function recolor(map: MLMap, dark: boolean) {
   const set = (id: string, prop: string, value: unknown) => {
     try {
       if (map.getLayer(id)) map.setPaintProperty(id, prop, value);
@@ -76,7 +76,7 @@ export function poiInfo(cls: string, sub: string): { label: string; category: 'r
 }
 
 /** Nombres en español cuando OpenStreetMap los tiene. */
-function spanishLabels(map: MLMap) {
+export function spanishLabels(map: MLMap) {
   for (const layer of map.getStyle().layers ?? []) {
     if (layer.type !== 'symbol') continue;
     const tf = map.getLayoutProperty(layer.id, 'text-field');

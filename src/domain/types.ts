@@ -93,6 +93,8 @@ export interface ItineraryItem extends Base {
   done: boolean;
   /** Para transportes: destino. */
   to?: string;
+  /** Imprescindible del día (se resalta en el plan y en el mapa). */
+  must?: boolean;
 }
 
 export type PlaceCategory = 'restaurante' | 'museo' | 'actividad' | 'hotel' | 'mirador' | 'compras' | 'transporte' | 'otro';
@@ -106,6 +108,8 @@ export interface Place extends Base {
   notes?: string;
   photoIds: string[];
   url?: string;
+  /** Imprescindible (se resalta en el mapa del día). */
+  must?: boolean;
 }
 
 export interface ExpenseCategory extends Base {
