@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { getSyncState, subscribeSync, type SyncState } from '../sync/engine';
-import { scroller } from './scroller';
+import { onPageScroll, scroller } from './scroller';
 
 export function useSyncState(): SyncState {
   return useSyncExternalStore(subscribeSync, getSyncState, getSyncState);
@@ -25,11 +25,9 @@ export function useScrolled(threshold = 8): boolean {
   const [s, setS] = useState(false);
   useEffect(() => {
     const el = scroller();
-    if (!el) return;
     const f = () => setS(el.scrollTop > threshold);
     f();
-    el.addEventListener('scroll', f, { passive: true });
-    return () => el.removeEventListener('scroll', f);
+    return onPageScroll(f);
   }, [threshold]);
   return s;
 }

@@ -4,7 +4,7 @@ import { MoreHorizontal, SearchX, Share } from 'lucide-react';
 import { ShareItinerary } from './ShareItinerary';
 import { useParticipants, useTrip } from '../../data/queries';
 import { TopBar } from '../../app/TopBar';
-import { scroller } from '../../app/scroller';
+import { onPageScroll, scroller } from '../../app/scroller';
 import { Cover } from '../../ui/Cover';
 import { Empty } from '../../ui/Empty';
 import { StatusPill, destinationsLabel } from '../trips/TripCard';
@@ -55,7 +55,7 @@ export function TripPage() {
   useEffect(() => {
     const el = scroller();
     const hero = heroRef.current;
-    if (!el || !hero) return;
+    if (!hero) return;
     setHeroH(hero.offsetHeight);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
@@ -66,10 +66,10 @@ export function TripPage() {
         hero.style.setProperty('--py', reduce ? '0' : String(Math.min(y, 600)));
       });
     };
-    el.addEventListener('scroll', on, { passive: true });
+    const off = onPageScroll(on);
     on();
     return () => {
-      el.removeEventListener('scroll', on);
+      off();
       cancelAnimationFrame(raf);
     };
   }, [trip?.id]);
