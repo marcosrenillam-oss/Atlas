@@ -15,7 +15,7 @@ export function PresetCard() {
   const p = PRESETS[0];
   const state = useLiveQuery(async () => ({
     imported: !!(await presetTripId(p.id)),
-    hidden: !!(await db.kv.get(`preset-hidden:${p.id}`))?.value,
+    hidden: !!(await db.kv.get(`preset-hidden:${p.id}`))?.value || !!(await db.kv.get(`preset-auto:${p.id}`))?.value,
   }), [p.id]);
   const [busy, setBusy] = useState(false);
   const [img, setImg] = useState<string | null>(null);

@@ -8,6 +8,7 @@ import { UIProvider, useUI } from '../ui/UIProvider';
 import { destinationPhoto } from '../ui/Cover';
 import { db } from '../data/db';
 import { runOfflinePack } from './offlinePack';
+import { autoAddPresets } from '../features/presets/presets';
 import { scroller } from './scroller';
 import { LightboxHost } from '../ui/Lightbox';
 import { HomePage } from '../features/home/HomePage';
@@ -96,13 +97,17 @@ function Themer() {
 
 /** Prepara la app para verse igual sin conexión: guarda en segundo plano las fotos (primero las de tus viajes). */
 function OfflinePack() {
+  const profile = useProfile();
+  const profileName = useRef(profile.name);
+  profileName.current = profile.name;
   useEffect(() => {
     const go = async () => {
+      await autoAddPresets(() => profileName.current);
       const trips = await db.trips.toArray().catch(() => []);
       const mine = trips.map((t) => destinationPhoto(t)).filter((x): x is string => !!x);
       await runOfflinePack(mine);
     };
-    const t = setTimeout(() => void go(), 3500);
+    const t = setTimeout(() => void go(), 1200);
     window.addEventListener('online', go);
     return () => {
       clearTimeout(t);

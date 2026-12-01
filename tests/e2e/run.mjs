@@ -853,6 +853,23 @@ async function createTrip(page, { name, stages, start, end, companions = [], bud
     globalThis.__page = () => A.page;
   });
 
+  await step('El viaje «Invierno en el Rin» aparece solo al abrir la app', async () => {
+    const G = await newDevice(browser, 'rin-auto');
+    const pg = G.page;
+    globalThis.__page = () => pg;
+    await pg.addInitScript(() => localStorage.setItem('atlas:auto-presets', '1'));
+    await G.ctx.route(/upload\.wikimedia\.org/, (r) => r.fulfill({ body: readFileSync(join(root, 'public/world/belem.jpg')), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } }));
+    await pg.goto(BASE);
+    await pg.getByRole('link', { name: 'Próximo viaje: Invierno en el Rin' }).waitFor({ timeout: 20000 });
+    assert.equal(await pg.locator('.preset-card').count(), 0, 'no debe pedir que lo añadas');
+    // Al volver a abrir la app no se duplica
+    await pg.reload();
+    await pg.getByRole('link', { name: 'Próximo viaje: Invierno en el Rin' }).waitFor();
+    assert.equal(await pg.evaluate(async () => (await new Promise((res) => { const r = indexedDB.open('atlas'); r.onsuccess = () => { const t = r.result.transaction('trips').objectStore('trips').count(); t.onsuccess = () => res(t.result); }; })) ), 1, 'el viaje se ha añadido dos veces');
+    await G.ctx.close();
+    globalThis.__page = () => A.page;
+  });
+
   await step('Sin errores de consola', async () => {
     assert.deepEqual(consoleErrors, []);
   });

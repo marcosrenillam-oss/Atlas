@@ -81,3 +81,45 @@ export async function importPreset(id: string, myName: string, onProgress?: (don
   }
   return t.id;
 }
+
+/**
+ * Añade solo (una vez) los viajes preparados al abrir la app. Si luego borras el viaje, no vuelve.
+ * Si no había conexión para las fotos, se completan en una apertura posterior.
+ */
+let autoRun: Promise<void> | null = null;
+export function autoAddPresets(myName: () => string): Promise<void> {
+  // Las pruebas automáticas parten de una app vacía (salvo que pidan lo contrario).
+  let force = false;
+  try {
+    force = localStorage.getItem('atlas:auto-presets') === '1';
+  } catch { /* sin almacenamiento */ }
+  if (navigator.webdriver && !force) return Promise.resolve();
+  autoRun ??= (async () => {
+    for (const p of PRESETS) {
+      const flag = `preset-auto:${p.id}`;
+      const done = (await db.kv.get(flag))?.value;
+      const existing = await presetTripId(p.id);
+      if (!done && !existing) {
+        await db.kv.put({ key: flag, value: true });
+        await importPreset(p.id, myName());
+      } else if (existing) await fillMissingPhotos(p.id, existing);
+    }
+  })().catch(() => undefined);
+  return autoRun;
+}
+
+async function fillMissingPhotos(id: string, tripId: string) {
+  if (!navigator.onLine) return;
+  const P = await PRESETS.find((x) => x.id === id)!.load();
+  const places = await db.places.where('tripId').equals(tripId).toArray();
+  const missing = places.filter((pl) => !pl.photoIds.length).map((pl) => [pl, P.places.find((x) => x.name === pl.name)?.photo] as const).filter(([, ph]) => ph);
+  const trip = await db.trips.get(tripId);
+  if (trip && !trip.cover && P.cover) {
+    const f = await fetchPhoto(P.cover, 'portada.jpg', tripId).catch(() => null);
+    if (f) await update<Trip>('trips', tripId, { cover: { fileId: f.id, credit: P.cover.credit, creditUrl: P.cover.page } });
+  }
+  for (const [pl, ph] of missing.slice(0, 40)) {
+    const f = await fetchPhoto(ph!, `${pl.name}.jpg`, tripId).catch(() => null);
+    if (f) await update<Place>('places', pl.id, { photoIds: [f.id] });
+  }
+}
